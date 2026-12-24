@@ -1,0 +1,6 @@
+{
+  "task_id": "01_cart_discount",
+  "instruction": "Fix the percentage discount bug in cart.py so all tests in tests/test_cart.py pass.",
+  "fail_to_pass": ["tests/test_cart.py::test_percentage_discount"],
+  "pass_to_pass": ["tests/test_cart.py::test_no_discount"]
+}

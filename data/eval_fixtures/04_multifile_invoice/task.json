@@ -1,0 +1,6 @@
+{
+  "task_id": "04_multifile_invoice",
+  "instruction": "Fix the multi-file tax/discount bug across pricing.py and invoice.py so all tests in tests/test_invoice.py pass.",
+  "fail_to_pass": ["tests/test_invoice.py::test_invoice_total_with_tax"],
+  "pass_to_pass": ["tests/test_invoice.py::test_invoice_zero_tax"]
+}

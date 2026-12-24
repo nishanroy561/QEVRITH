@@ -1,0 +1,6 @@
+{
+  "task_id": "02_clamp_bounds",
+  "instruction": "Fix the swapped bounds bug in clamp.py so all tests in tests/test_clamp.py pass.",
+  "fail_to_pass": ["tests/test_clamp.py::test_below_and_above_bounds"],
+  "pass_to_pass": ["tests/test_clamp.py::test_inside_range"]
+}

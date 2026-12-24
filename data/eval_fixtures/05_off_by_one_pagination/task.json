@@ -1,0 +1,6 @@
+{
+  "task_id": "05_off_by_one_pagination",
+  "instruction": "Fix the off-by-one page slicing bug in paginate.py so all tests in tests/test_paginate.py pass.",
+  "fail_to_pass": ["tests/test_paginate.py::test_second_page_slice"],
+  "pass_to_pass": ["tests/test_paginate.py::test_first_page_slice"]
+}

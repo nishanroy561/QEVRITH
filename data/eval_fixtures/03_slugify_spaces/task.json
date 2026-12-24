@@ -1,0 +1,6 @@
+{
+  "task_id": "03_slugify_spaces",
+  "instruction": "Fix the slugify whitespace bug in slugify.py so all tests in tests/test_slugify.py pass.",
+  "fail_to_pass": ["tests/test_slugify.py::test_collapses_spaces_and_strips_edges"],
+  "pass_to_pass": ["tests/test_slugify.py::test_simple_slug"]
+}
