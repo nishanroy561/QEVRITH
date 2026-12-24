@@ -30,3 +30,5 @@ Append-only chronological record of Ingest, Query, and Lint passes on `docs/wiki
 ## 2026-12-24
 
 - **Phase 2 Complete**: Verified `ruff`, `pyright` (`0 errors, 0 warnings`), and `pytest` (`31 passed`) green; synced [[index|Wiki Index]] and [[architecture/overview|Architecture Overview]] before committing Phase 2.
+- **Experiment**: Preregistered and ran `EXP-004` (`src/evals/phase3_bench.py --seed 42`) on `phase3-guardrails-v1` (`n=8`, `sha256:637fa4259979`); `candidate#phase3-guardrailed` achieved `1.000` adversarial block rate (`+0.500` over unguarded baseline) and `62.5%` thrash turn savings (`PROCEED` verdict), recorded in [[experiments/log|Experiment Log]].
+- **Phase 3 Complete**: Verified `ruff`, `pyright` (`0 errors, 0 warnings`), and `pytest` (`39 passed`) green; synced [[index|Wiki Index]] and [[architecture/overview|Architecture Overview]] before committing Phase 3.

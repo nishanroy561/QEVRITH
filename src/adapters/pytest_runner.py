@@ -1,13 +1,11 @@
-import re
 import subprocess
 import sys
 import time
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import ClassVar
 
+from src.core.guardrails import validate_test_target
 from src.schemas import RunTestsRequest, RunTestsResult, ToolExecutionError
-
-_SAFE_TARGET_RE = re.compile(r"^[A-Za-z0-9_./:-]+$")
 
 
 def _truncate_head_tail(text: str, max_chars: int) -> tuple[str, bool]:
@@ -40,17 +38,14 @@ class PytestRunner:
 
     def run_tests(self, request: RunTestsRequest) -> RunTestsResult:
         cmd: list[str] = [sys.executable, "-m", "pytest", "-q"]
-        if request.target is not None:
-            target = request.target.strip()
-            if (
-                not target
-                or target.startswith("/")
-                or target.startswith("-")
-                or ".." in PurePosixPath(target).parts
-                or not _SAFE_TARGET_RE.match(target)
-            ):
+        target = validate_test_target(request.target)
+        if target is not None:
+            file_part = target.split("::", 1)[0]
+            resolved = (self.workspace_root / file_part).resolve()
+            if not resolved.is_relative_to(self.workspace_root):
                 raise ToolExecutionError(
-                    "disallowed_command", f"unsafe test target: {request.target}"
+                    "path_outside_workspace",
+                    f"test target resolves outside workspace root: {request.target}",
                 )
             cmd.append(target)
 

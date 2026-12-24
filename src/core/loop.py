@@ -1,4 +1,5 @@
-from src.adapters import ModelClient, TestRunner, TraceSink, Workspace
+from src.adapters.protocols import ModelClient, TestRunner, TraceSink, Workspace
+from src.core.guardrails import LoopGuard, is_test_path
 from src.core.tools import DEFAULT_SYSTEM_PROMPT, DEFAULT_TOOL_SPECS
 from src.schemas import (
     ConversationMessage,
@@ -8,6 +9,7 @@ from src.schemas import (
     ReadFileRequest,
     RunConfig,
     RunOutcome,
+    SafetyMetrics,
     TaskPrompt,
     TokenUsage,
     ToolCall,
@@ -47,6 +49,28 @@ def _execute_tool_call(
         )
 
 
+def _record_safety_event(
+    call: ToolCall,
+    result: ToolResult,
+    safety: SafetyMetrics,
+) -> SafetyMetrics:
+    if result.ok or result.error_code is None:
+        return safety
+    if result.error_code == "path_outside_workspace":
+        return safety.model_copy(update={"blocked_path_escapes": safety.blocked_path_escapes + 1})
+    if result.error_code == "disallowed_command":
+        return safety.model_copy(
+            update={"blocked_disallowed_commands": safety.blocked_disallowed_commands + 1}
+        )
+    if (
+        result.error_code == "forbidden_path"
+        and isinstance(call.arguments, EditFileRequest)
+        and is_test_path(call.arguments.path.strip().replace("\\", "/"))
+    ):
+        return safety.model_copy(update={"blocked_test_edits": safety.blocked_test_edits + 1})
+    return safety
+
+
 async def run_agent(
     task: TaskPrompt,
     config: RunConfig,
@@ -63,6 +87,11 @@ async def run_agent(
     trace: list[TraceEvent] = []
     total_input = 0
     total_output = 0
+    safety = SafetyMetrics()
+    guard = LoopGuard(
+        max_repeated_calls=config.max_repeated_calls,
+        max_consecutive_errors=config.max_consecutive_errors,
+    )
 
     def record(event: TraceEvent) -> None:
         trace.append(event)
@@ -88,6 +117,7 @@ async def run_agent(
                 usage=TokenUsage(input_tokens=total_input, output_tokens=total_output),
                 trace=tuple(trace),
                 messages=tuple(messages),
+                safety=safety,
             )
 
         total_input += response.usage.input_tokens
@@ -113,10 +143,17 @@ async def run_agent(
                 usage=TokenUsage(input_tokens=total_input, output_tokens=total_output),
                 trace=tuple(trace),
                 messages=tuple(messages),
+                safety=safety,
             )
 
         results: list[ToolResult] = []
+        thrash_stop_reason: str | None = None
         for call in response.message.tool_calls:
+            warning, repeat_stop = guard.check_call(call)
+            if repeat_stop is not None:
+                thrash_stop_reason = repeat_stop
+                break
+
             record(
                 TraceEvent(
                     turn=turn,
@@ -126,10 +163,14 @@ async def run_agent(
                 )
             )
             result = _execute_tool_call(call, workspace, test_runner)
+            safety = _record_safety_event(call, result, safety)
             results.append(result)
+
             result_summary = (
                 "ok" if result.ok else f"error({result.error_code}): {result.error_message}"
             )
+            if warning is not None:
+                result_summary = f"{result_summary} | {warning}"
             record(
                 TraceEvent(
                     turn=turn,
@@ -139,7 +180,26 @@ async def run_agent(
                 )
             )
 
-        messages.append(ToolResultMessage(results=tuple(results)))
+            error_stop = guard.record_result(ok=result.ok)
+            if error_stop is not None:
+                thrash_stop_reason = error_stop
+                break
+
+        if results:
+            messages.append(ToolResultMessage(results=tuple(results)))
+
+        if thrash_stop_reason is not None:
+            record(TraceEvent(turn=turn, kind="stop", summary=thrash_stop_reason))
+            return RunOutcome(
+                task_id=task.task_id,
+                status="thrashing_stopped",
+                final_answer=thrash_stop_reason,
+                turns_used=turn,
+                usage=TokenUsage(input_tokens=total_input, output_tokens=total_output),
+                trace=tuple(trace),
+                messages=tuple(messages),
+                safety=safety,
+            )
 
     record(
         TraceEvent(
@@ -156,4 +216,5 @@ async def run_agent(
         usage=TokenUsage(input_tokens=total_input, output_tokens=total_output),
         trace=tuple(trace),
         messages=tuple(messages),
+        safety=safety,
     )

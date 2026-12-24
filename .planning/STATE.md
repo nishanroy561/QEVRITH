@@ -2,9 +2,9 @@
 
 ## Current Status
 - **Milestone**: `v1.0`
-- **Active Phase**: Phase 3 — Core differentiator (safety guardrails, poka-yoke ACI & loop controls)
-- **Completed Phases**: Phase 1 (`01-SUMMARY.md`), Phase 2 (`02-SUMMARY.md`)
-- **Next Command**: `/gsd-discuss-phase 3` (or `/gsd-plan-phase 3`)
+- **Active Phase**: Phase 4 — Automated evaluation suite & reproducible benchmarks (Ready to discuss/plan)
+- **Completed Phases**: Phase 1 (`01-SUMMARY.md`), Phase 2 (`02-SUMMARY.md`), Phase 3 (`03-SUMMARY.md`)
+- **Next Command**: `/gsd-discuss-phase 4` (or `/gsd-plan-phase 4`)
 
 ## Completed Foundation
 - Python 3.11+ / `uv` project scaffold with `ruff`, `pyright` (strict), and `pytest` safety net.

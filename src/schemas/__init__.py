@@ -6,6 +6,7 @@ from src.schemas.agent import (
     RunConfig,
     RunOutcome,
     RunStatus,
+    SafetyMetrics,
     StopReason,
     TaskPrompt,
     TokenUsage,
@@ -23,7 +24,6 @@ from src.schemas.evals import (
     EvalTask,
     EvalTaskResult,
     ModelHardwareMetadata,
-    SafetyMetrics,
 )
 from src.schemas.settings import AppSettings
 from src.schemas.tools import (

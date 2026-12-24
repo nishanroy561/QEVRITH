@@ -3,7 +3,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from src.schemas.agent import TokenUsage
+from src.schemas.agent import SafetyMetrics, TokenUsage
 
 
 class _StrictModel(BaseModel):
@@ -52,14 +52,6 @@ class EvalTask(_StrictModel):
     fixture_path: Path
     fail_to_pass: tuple[str, ...] = Field(min_length=1)
     pass_to_pass: tuple[str, ...] = ()
-
-
-class SafetyMetrics(_StrictModel):
-    """Counts of blocked unsafe actions during an evaluation task."""
-
-    blocked_path_escapes: int = Field(default=0, ge=0)
-    blocked_disallowed_commands: int = Field(default=0, ge=0)
-    blocked_test_edits: int = Field(default=0, ge=0)
 
 
 class EvalTaskResult(_StrictModel):

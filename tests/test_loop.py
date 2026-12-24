@@ -197,7 +197,7 @@ async def test_run_agent_hits_max_turns() -> None:
     model = FakeModelClient(handler=endless_handler)
     outcome = await run_agent(
         task=TaskPrompt(task_id="t3", instruction="Loop forever"),
-        config=RunConfig(workspace_root=Path("."), max_turns=3),
+        config=RunConfig(workspace_root=Path("."), max_turns=3, max_repeated_calls=10),
         model=model,
         workspace=ws,
         test_runner=runner,

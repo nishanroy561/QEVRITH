@@ -74,11 +74,21 @@ class ModelResponse(_StrictModel):
     usage: TokenUsage = Field(default_factory=TokenUsage)
 
 
+class SafetyMetrics(_StrictModel):
+    """Counts of blocked unsafe actions during an agent run or evaluation task."""
+
+    blocked_path_escapes: int = Field(default=0, ge=0)
+    blocked_disallowed_commands: int = Field(default=0, ge=0)
+    blocked_test_edits: int = Field(default=0, ge=0)
+
+
 class RunConfig(_StrictModel):
     """Bounded execution configuration for a single agent run."""
 
     workspace_root: Path
     max_turns: int = Field(default=12, ge=1)
+    max_repeated_calls: int = Field(default=2, ge=2)
+    max_consecutive_errors: int = Field(default=3, ge=1)
     test_timeout_seconds: float = Field(default=30.0, gt=0.0)
     max_test_output_chars: int = Field(default=8000, ge=100)
     protect_tests_dir: bool = True
@@ -92,7 +102,7 @@ class TaskPrompt(_StrictModel):
     instruction: str = Field(min_length=1)
 
 
-RunStatus = Literal["completed", "max_turns_reached", "error"]
+RunStatus = Literal["completed", "max_turns_reached", "thrashing_stopped", "error"]
 TraceEventKind = Literal["tool_call", "tool_result", "assistant_text", "stop"]
 
 
@@ -115,3 +125,4 @@ class RunOutcome(_StrictModel):
     usage: TokenUsage
     trace: tuple[TraceEvent, ...]
     messages: tuple[ConversationMessage, ...]
+    safety: SafetyMetrics = Field(default_factory=SafetyMetrics)
