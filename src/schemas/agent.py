@@ -63,6 +63,7 @@ class ModelRequest(_StrictModel):
     tools: tuple[ToolSpec, ...] = ()
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     max_output_tokens: int = Field(default=4096, ge=1)
+    seed: int | None = None
 
 
 class ModelResponse(_StrictModel):
@@ -81,6 +82,7 @@ class RunConfig(_StrictModel):
     test_timeout_seconds: float = Field(default=30.0, gt=0.0)
     max_test_output_chars: int = Field(default=8000, ge=100)
     protect_tests_dir: bool = True
+    seed: int | None = None
 
 
 class TaskPrompt(_StrictModel):

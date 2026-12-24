@@ -3,7 +3,7 @@ title: Architecture Overview
 type: architecture
 status: active
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - architecture
   - overview
@@ -52,9 +52,10 @@ flowchart LR
   - `TestRunner` — `run_tests(RunTestsRequest) -> RunTestsResult` (enforces `shell=False` allowlisted `pytest` and output truncation behind the interface)
   - `TraceSink` — `emit(TraceEvent) -> None`
   - *Fake adapters (`src/adapters/fakes.py`)*: `FakeModelClient`, `InMemoryWorkspace` (full path jail, `.env`/`.git` denylist, `protect_tests_dir`, `count == 1`, and atomic `ast.parse` parity), `FakeTestRunner`, and `MemoryTraceSink`.
+  - *Real adapters*: `LocalWorkspace` (`local_workspace.py`), `PytestRunner` (`pytest_runner.py`), `ConsoleTraceSink` (`console_trace.py`), and `OpenAICompatibleModelClient` (`llm_client.py`, supporting local Ollama and OpenAI-compatible servers with fallback JSON/fenced tool-call parsing).
   - *Seam discipline*: Only these four seams are defined because each varies across real execution vs. deterministic tests; speculative seams (embeddings, vector stores, databases) are deferred until concrete implementations exist.
-- **`src/core/`**: Pure, side-effect-free loop and prompt/dispatch logic consuming only `src/schemas/` and `src/adapters/protocols.py` (zero direct network, disk, or subprocess calls).
-- **`src/evals/`**: Evaluates `RunOutcome` against `EvalTask` (`FAIL_TO_PASS` + `PASS_TO_PASS`) and emits `EvalReport` with full `EvalProvenance`. Includes `phase1_bench.py` (`EXP-001` baseline vs. candidate safety benchmark).
+- **`src/core/`**: `loop.py` (`run_agent`) and `tools.py` (`DEFAULT_TOOL_SPECS`, `DEFAULT_SYSTEM_PROMPT`), strictly pure orchestration consuming only `src/schemas/` and `src/adapters/protocols.py` (zero direct network, disk, or subprocess calls).
+- **`src/evals/`**: Evaluates `RunOutcome` against `EvalTask` (`FAIL_TO_PASS` + `PASS_TO_PASS`) and emits `EvalReport` with full `EvalProvenance`. Includes `phase1_bench.py` (`EXP-001` baseline vs. candidate safety benchmark) and `phase2_bench.py` (`EXP-002`/`EXP-003` live local Ollama & mocked 3-task bug-fix benchmark).
 - **`src/api/`**: External entrypoints that parse external requests at the system boundary into `src/schemas/` models.
 - **`configs/`, `data/`, `tests/`**: Static configs, local data (`data/raw/` gitignored), and `pytest` suite starting with deterministic synthetic fixtures.
 

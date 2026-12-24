@@ -3,7 +3,7 @@ title: Wiki Index
 type: index
 status: active
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - wiki
   - index
@@ -17,7 +17,7 @@ Entry point for the LLM-owned project wiki (`docs/wiki/`). Primary sources live 
 ## Core Pages
 
 - [[architecture/overview|Architecture Overview]] — Module seams, boundary validation contract, and runtime configuration.
-- [[experiments/log|Experiment Log]] — Provenance-enforced record of evaluations and training runs (currently `EXP-001`).
+- [[experiments/log|Experiment Log]] — Provenance-enforced record of evaluations and training runs (`EXP-001`–`EXP-003`).
 - [[log|Wiki Activity Log]] — Chronological log of Ingest, Query, and Lint operations.
 
 ## Concepts
@@ -35,4 +35,4 @@ Entry point for the LLM-owned project wiki (`docs/wiki/`). Primary sources live 
 
 - `docs/wiki/decisions/` — Architecture Decision Records (ADRs).
 - `docs/raw/` — Immutable primary sources (papers, dataset notes, blog clips).
-- `.planning/` — GSD 6-phase `v1.0` milestone roadmap (Phase 1 complete; Phase 2 next).
+- `.planning/` — GSD 6-phase `v1.0` milestone roadmap (Phase 2 complete; Phase 3 next).

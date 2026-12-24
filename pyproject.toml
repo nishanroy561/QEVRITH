@@ -32,12 +32,14 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
 include = ["src", "tests"]
+exclude = ["tests/fixtures"]
 extraPaths = ["."]
 venvPath = "."
 venv = ".venv"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["fixtures"]
 pythonpath = ["."]
 asyncio_mode = "auto"
 addopts = ["-q", "--strict-markers"]

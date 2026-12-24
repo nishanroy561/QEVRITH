@@ -3,7 +3,7 @@ title: Wiki Activity Log
 type: log
 status: active
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - wiki
   - log
@@ -24,3 +24,9 @@ Append-only chronological record of Ingest, Query, and Lint passes on `docs/wiki
 - **Roadmap**: Created the 6-phase `v1.0` GSD milestone roadmap in `.planning/` (`PROJECT.md`, `config.json`, `REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`) derived from [[research/qevrith|QEVRITH Coding Agent Research]] and [[architecture/overview|Architecture Overview]].
 - **Experiment**: Preregistered and ran `EXP-001` (`src/evals/phase1_bench.py --seed 42`) comparing `candidate#qevrith-phase1-fakes` against `baseline#unvalidated-dict` on `phase1-contract-safety-v1` (`n=24`, `sha256:98a9436c0c4e`); recorded exact metrics and provenance in [[experiments/log|Experiment Log]].
 - **Phase 1 Complete**: Verified `ruff`, `pyright` (`0 errors, 0 warnings`), and `pytest` (`18 passed`) green; synced [[index|Wiki Index]] and [[architecture/overview|Architecture Overview]] before committing Phase 1.
+- **Experiment**: Preregistered and ran `EXP-002` (`src/evals/phase2_bench.py --live --seed 42 --model qwen2.5-coder:7b`) on `phase2-synthetic-bugs-v1` (`n=3`, `sha256:9ea86520acd0`); recorded exact metrics (`0/3` resolved on both arms, `REVISE` verdict) and provenance in [[experiments/log|Experiment Log]].
+- **Experiment**: Added fallback JSON/fenced tool-call parser in `src/adapters/llm_client.py` + autonomous `DEFAULT_SYSTEM_PROMPT` in `src/core/tools.py` and ran `EXP-003` (`seed=42`, `qwen2.5-coder:7b`); multi-turn tool execution increased (`mean_turns` `1.0 -> 3.0`), `0/3` resolved (`REVISE`), recorded in [[experiments/log|Experiment Log]].
+
+## 2026-12-24
+
+- **Phase 2 Complete**: Verified `ruff`, `pyright` (`0 errors, 0 warnings`), and `pytest` (`31 passed`) green; synced [[index|Wiki Index]] and [[architecture/overview|Architecture Overview]] before committing Phase 2.

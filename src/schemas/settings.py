@@ -17,6 +17,7 @@ class AppSettings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     model_provider: str = "openai"
     model_name: str = "gpt-4o-mini"
+    model_base_url: str = "http://localhost:11434/v1"
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
