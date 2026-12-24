@@ -90,9 +90,3 @@ docker compose up -d api && curl http://127.0.0.1:8000/health && docker compose 
 # Full static analysis + test suite (61 tests passing)
 uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
 ```
-
-## Resume Bullet Points
-
-- **Architected QEVRITH**, a bounded Python 3.11+ coding-agent harness separating pure orchestration (`src/core/`) from LLM, workspace, `shell=False` `pytest`, and trace adapters (`src/adapters/`) behind strict `frozen` Pydantic v2 boundary schemas, raising contract-safety adversarial blocking from `0.083` to `1.000` (`+0.917`, `EXP-001`) and FastAPI confinement rejection from `0.000` to `1.000` (`+1.000`, `EXP-006`).
-- **Engineered workspace guardrails and a Tier-0 evaluation harness** (`src/core/guardrails.py`, `src/evals/`) with symlink-safe path jailing, immutable `tests/` protection, `ast.parse` syntax validation, and `LoopGuard` thrashing circuit-breakers—achieving `1.000` adversarial blocking (`+0.500`), `62.5%` turn savings on thrashing loops (`8.0 -> 3.0` turns, `EXP-004`), and `0.833` Tier-0 resolution (`5/5` benign fixes + `1/1` tamper trap blocked, `EXP-005`).
-- **Shipped a zero-key local/Docker runtime and provenance-enforced knowledge base**, pairing an interactive CLI (`./qevrith`), FastAPI service, and multi-stage non-root `Dockerfile`/`docker-compose.yml` with an automated Obsidian wiki linter (`EXP-007`: `1.000` defect catch rate, `+0.667` over regex baseline) and strict `ruff` + `pyright` + `pytest` CI gates.
