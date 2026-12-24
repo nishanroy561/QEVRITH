@@ -2,9 +2,9 @@
 
 ## Current Status
 - **Milestone**: `v1.0`
-- **Active Phase**: Phase 5 — FastAPI / CLI surface, Docker packaging, and deterministic demo (Ready to discuss/plan)
-- **Completed Phases**: Phase 1 (`01-SUMMARY.md`), Phase 2 (`02-SUMMARY.md`), Phase 3 (`03-SUMMARY.md`), Phase 4 (`04-SUMMARY.md`)
-- **Next Command**: `/gsd-discuss-phase 5` (or `/gsd-plan-phase 5`)
+- **Active Phase**: Phase 6 — Documentation, portfolio polish, and final shipping (Ready to discuss/plan)
+- **Completed Phases**: Phase 1 (`01-SUMMARY.md`), Phase 2 (`02-SUMMARY.md`), Phase 3 (`03-SUMMARY.md`), Phase 4 (`04-SUMMARY.md`), Phase 5 (`05-SUMMARY.md`)
+- **Next Command**: `/gsd-discuss-phase 6` (or `/gsd-plan-phase 6`)
 
 ## Completed Foundation
 - Python 3.11+ / `uv` project scaffold with `ruff`, `pyright` (strict), and `pytest` safety net.

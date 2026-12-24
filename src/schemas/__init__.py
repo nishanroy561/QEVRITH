@@ -16,6 +16,7 @@ from src.schemas.agent import (
     TraceEventKind,
     UserMessage,
 )
+from src.schemas.api import HealthResponse, RunRequest, RunResponse
 from src.schemas.evals import (
     BaselineComparison,
     DatasetSlice,
@@ -56,6 +57,7 @@ __all__ = [
     "EvalReport",
     "EvalTask",
     "EvalTaskResult",
+    "HealthResponse",
     "ListFilesRequest",
     "ListFilesResult",
     "ModelHardwareMetadata",
@@ -65,6 +67,8 @@ __all__ = [
     "ReadFileResult",
     "RunConfig",
     "RunOutcome",
+    "RunRequest",
+    "RunResponse",
     "RunStatus",
     "RunTestsRequest",
     "RunTestsResult",

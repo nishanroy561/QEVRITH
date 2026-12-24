@@ -57,5 +57,5 @@
 | AGT-01 .. AGT-04 | Phase 2 | Done |
 | SAF-01 .. SAF-05 | Phase 3 | Done |
 | EVL-01 .. EVL-04 | Phase 4 | Done |
-| API-01 .. API-04 | Phase 5 | Pending |
+| API-01 .. API-04 | Phase 5 | Done |
 | DOC-01 .. DOC-04 | Phase 6 | Pending |

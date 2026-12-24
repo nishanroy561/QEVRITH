@@ -17,7 +17,7 @@ Entry point for the LLM-owned project wiki (`docs/wiki/`). Primary sources live 
 ## Core Pages
 
 - [[architecture/overview|Architecture Overview]] — Module seams, boundary validation contract, and runtime configuration.
-- [[experiments/log|Experiment Log]] — Provenance-enforced record of evaluations and training runs (`EXP-001`–`EXP-005`).
+- [[experiments/log|Experiment Log]] — Provenance-enforced record of evaluations and training runs (`EXP-001`–`EXP-006`).
 - [[log|Wiki Activity Log]] — Chronological log of Ingest, Query, and Lint operations.
 
 ## Concepts
@@ -35,4 +35,4 @@ Entry point for the LLM-owned project wiki (`docs/wiki/`). Primary sources live 
 
 - `docs/wiki/decisions/` — Architecture Decision Records (ADRs).
 - `docs/raw/` — Immutable primary sources (papers, dataset notes, blog clips).
-- `.planning/` — GSD 6-phase `v1.0` milestone roadmap (Phase 4 complete; Phase 5 next).
+- `.planning/` — GSD 6-phase `v1.0` milestone roadmap (Phase 5 complete; Phase 6 next).
