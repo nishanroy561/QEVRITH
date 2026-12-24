@@ -1,0 +1,44 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_BASE_URL: ${MODEL_BASE_URL:-http://ollama:11434/v1}
+      MODEL_NAME: ${MODEL_NAME:-qwen2.5-coder:7b}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+
+  demo:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      MODEL_BASE_URL: ${MODEL_BASE_URL:-http://ollama:11434/v1}
+      MODEL_NAME: ${MODEL_NAME:-qwen2.5-coder:7b}
+    command: ["python", "scripts/demo.py", "--provider", "auto", "--seed", "42"]
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  ollama_data:

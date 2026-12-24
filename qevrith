@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+set -eu
+
+SELF="$0"
+while [ -L "$SELF" ]; do
+    LINK_DIR="$(CDPATH= cd -- "$(dirname -- "$SELF")" && pwd)"
+    TARGET="$(readlink "$SELF")"
+    case "$TARGET" in
+        /*) SELF="$TARGET" ;;
+        *) SELF="$LINK_DIR/$TARGET" ;;
+    esac
+done
+
+REPO_DIR="$(CDPATH= cd -- "$(dirname -- "$SELF")" && pwd)"
+export PYTHONPATH="${REPO_DIR}${PYTHONPATH:+:$PYTHONPATH}"
+exec uv run --project "$REPO_DIR" python -m src.api.cli "$@"

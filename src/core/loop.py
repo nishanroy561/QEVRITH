@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from src.adapters.protocols import ModelClient, TestRunner, TraceSink, Workspace
 from src.core.guardrails import LoopGuard, is_test_path
 from src.core.tools import DEFAULT_SYSTEM_PROMPT, DEFAULT_TOOL_SPECS
@@ -49,6 +51,19 @@ def _execute_tool_call(
         )
 
 
+def _format_tool_call_summary(call: ToolCall) -> str:
+    args = call.arguments
+    if isinstance(args, (ListFilesRequest, ReadFileRequest)):
+        return args.path
+    if isinstance(args, EditFileRequest):
+        added = len(args.new_str.splitlines())
+        if args.old_str == "":
+            return f"{args.path} (+{added} lines)"
+        removed = len(args.old_str.splitlines())
+        return f"{args.path} (-{removed} / +{added} lines)"
+    return args.target or "all"
+
+
 def _record_safety_event(
     call: ToolCall,
     result: ToolResult,
@@ -81,9 +96,10 @@ async def run_agent(
     *,
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
     tools: tuple[ToolSpec, ...] = DEFAULT_TOOL_SPECS,
+    initial_messages: Sequence[ConversationMessage] = (),
 ) -> RunOutcome:
     """Execute the bounded pure-orchestration agent loop for a single TaskPrompt."""
-    messages: list[ConversationMessage] = [UserMessage(content=task.instruction)]
+    messages: list[ConversationMessage] = [*initial_messages, UserMessage(content=task.instruction)]
     trace: list[TraceEvent] = []
     total_input = 0
     total_output = 0
@@ -107,7 +123,8 @@ async def run_agent(
         try:
             response = await model.complete(request)
         except Exception as exc:
-            error_text = f"ModelClient error on turn {turn}: {exc}"
+            detail = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+            error_text = f"ModelClient error on turn {turn}: {detail}"
             record(TraceEvent(turn=turn, kind="stop", summary=error_text))
             return RunOutcome(
                 task_id=task.task_id,
@@ -159,7 +176,7 @@ async def run_agent(
                     turn=turn,
                     kind="tool_call",
                     tool_name=call.tool_name,
-                    summary=call.arguments.model_dump_json(),
+                    summary=_format_tool_call_summary(call),
                 )
             )
             result = _execute_tool_call(call, workspace, test_runner)

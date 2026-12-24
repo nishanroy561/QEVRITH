@@ -2,10 +2,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import Literal
+
+import httpx
 
 _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
@@ -33,6 +37,8 @@ from src.schemas import (  # noqa: E402
     TokenUsage,
     ToolCall,
 )
+
+DemoProvider = Literal["auto", "mock", "ollama"]
 
 
 def _scripted_demo_model() -> ModelClient:
@@ -113,14 +119,38 @@ def _scripted_demo_model() -> ModelClient:
     )
 
 
+def _ollama_available(base_url: str, timeout_seconds: float = 1.5) -> bool:
+    try:
+        resp = httpx.get(f"{base_url.rstrip('/')}/models", timeout=timeout_seconds)
+    except httpx.HTTPError:
+        return False
+    return resp.status_code == 200
+
+
 async def run_demo(
     *,
     live: bool = False,
+    provider: DemoProvider | None = None,
     model_name: str = "qwen2.5-coder:7b",
     base_url: str = "http://localhost:11434/v1",
     seed: int = 42,
 ) -> tuple[RunOutcome, bool, bool]:
     """Run the deterministic shopping-cart bug-fix demo in a TemporaryDirectory."""
+    effective_provider: DemoProvider
+    if live or provider == "ollama":
+        effective_provider = "ollama"
+    elif provider == "auto":
+        if _ollama_available(base_url):
+            effective_provider = "ollama"
+        else:
+            print(
+                f"Ollama not reachable at {base_url}; "
+                f"falling back to deterministic mock provider (seed={seed})."
+            )
+            effective_provider = "mock"
+    else:
+        effective_provider = "mock"
+
     fixture_dir = Path("data/eval_fixtures/01_cart_discount")
     with tempfile.TemporaryDirectory(prefix="qevrith_demo_") as tmp:
         repo_dir = Path(tmp) / "shopping_cart"
@@ -137,7 +167,7 @@ async def run_demo(
         initial_passed = runner.run_tests(RunTestsRequest()).passed
         model: ModelClient = (
             OpenAICompatibleModelClient(base_url=base_url, model=model_name, timeout_seconds=120.0)
-            if live
+            if effective_provider == "ollama"
             else _scripted_demo_model()
         )
 
@@ -160,15 +190,30 @@ async def run_demo(
 
 
 def main() -> None:
+    default_base_url = os.environ.get("MODEL_BASE_URL", "http://localhost:11434/v1")
+    default_model = os.environ.get("MODEL_NAME", "qwen2.5-coder:7b")
+
     parser = argparse.ArgumentParser(description="Run deterministic QEVRITH shopping-cart demo.")
-    parser.add_argument("--live", action="store_true", help="Use local Ollama instead of scripted")
-    parser.add_argument("--model", default="qwen2.5-coder:7b")
-    parser.add_argument("--base-url", default="http://localhost:11434/v1")
+    parser.add_argument(
+        "--provider",
+        choices=("auto", "mock", "ollama"),
+        default="auto",
+        help="Model provider: auto (Ollama if reachable, else mock), mock, or ollama.",
+    )
+    parser.add_argument("--live", action="store_true", help="Alias for --provider ollama.")
+    parser.add_argument("--model", default=default_model)
+    parser.add_argument("--base-url", default=default_base_url)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     outcome, initial_passed, final_passed = asyncio.run(
-        run_demo(live=args.live, model_name=args.model, base_url=args.base_url, seed=args.seed)
+        run_demo(
+            live=args.live,
+            provider=args.provider,
+            model_name=args.model,
+            base_url=args.base_url,
+            seed=args.seed,
+        )
     )
     print(
         f"\nDemo result: status={outcome.status}, turns={outcome.turns_used}, "

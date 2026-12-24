@@ -152,6 +152,26 @@ def _decode_json_objects(text: str) -> list[object]:
     return items
 
 
+def _decode_embedded_json_objects(text: str) -> list[object]:
+    decoder = json.JSONDecoder()
+    items: list[object] = []
+    idx = 0
+    length = len(text)
+    while idx < length:
+        brace = text.find("{", idx)
+        if brace == -1:
+            break
+        try:
+            obj, end_idx = decoder.raw_decode(text, brace)
+        except json.JSONDecodeError:
+            idx = brace + 1
+            continue
+        if isinstance(obj, dict):
+            items.append(cast(dict[str, object], obj))
+        idx = end_idx
+    return items
+
+
 def _extract_fallback_tool_calls(
     content: str,
     allowed_tools: set[ToolName],
@@ -175,6 +195,9 @@ def _extract_fallback_tool_calls(
             raw_items.extend(_decode_json_objects(block))
     else:
         raw_items.extend(_decode_json_objects(stripped))
+
+    if not raw_items:
+        raw_items.extend(_decode_embedded_json_objects(stripped))
 
     if not raw_items:
         return ()

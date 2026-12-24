@@ -95,6 +95,10 @@ def apply_exact_edit(
         candidate = new_str
         created = True
         replacements = 0
+    elif existing == "" and old_str == "":
+        candidate = new_str
+        created = False
+        replacements = 1
     else:
         if old_str == "":
             raise ToolExecutionError(

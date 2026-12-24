@@ -18,6 +18,7 @@ COPY src/ ./src/
 COPY data/ ./data/
 COPY configs/ ./configs/
 COPY scripts/ ./scripts/
+RUN chown -R appuser:appuser /app
 
 USER appuser
 EXPOSE 8000

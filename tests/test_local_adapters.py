@@ -334,3 +334,47 @@ async def test_openai_compatible_model_client_fallback_json_content_tool_call() 
     )
     assert r_no_tools.stop_reason == "end_turn"
     assert r_no_tools.message.tool_calls == ()
+
+
+async def test_fallback_tool_calls_parses_unclosed_fence_with_prose() -> None:
+    content = (
+        "Let's fix this with the `edit_file` tool.\n\n"
+        "```\n"
+        '{"name": "edit_file", "arguments": {"path": "cart.py", '
+        '"old_str": "return round(subtotal - discount_percent, 2)", '
+        '"new_str": "return round(subtotal * (1.0 - discount_percent / 100.0), 2)"}}'
+    )
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {"finish_reason": "stop", "message": {"role": "assistant", "content": content}}
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    client = OpenAICompatibleModelClient(
+        base_url="http://localhost:11434/v1",
+        model="qwen2.5-coder:7b",
+        transport=httpx.MockTransport(handler),
+    )
+    edit_spec = ToolSpec(
+        name="edit_file",
+        description="Edit file",
+        input_schema=EditFileRequest.model_json_schema(),
+    )
+    resp = await client.complete(
+        ModelRequest(
+            system_prompt="sys",
+            messages=(UserMessage(content="fix"),),
+            tools=(edit_spec,),
+        )
+    )
+    assert resp.stop_reason == "tool_use"
+    assert len(resp.message.tool_calls) == 1
+    assert resp.message.tool_calls[0].tool_name == "edit_file"
+    assert isinstance(resp.message.tool_calls[0].arguments, EditFileRequest)
+    assert resp.message.tool_calls[0].arguments.path == "cart.py"
