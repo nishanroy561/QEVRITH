@@ -17,7 +17,7 @@ Entry point for the LLM-owned project wiki (`docs/wiki/`). Primary sources live 
 ## Core Pages
 
 - [[architecture/overview|Architecture Overview]] — Module seams, boundary validation contract, and runtime configuration.
-- [[experiments/log|Experiment Log]] — Provenance-enforced record of evaluations and training runs (`EXP-001`–`EXP-006`).
+- [[experiments/log|Experiment Log]] — Provenance-enforced record of evaluations and training runs (`EXP-001`–`EXP-007`).
 - [[log|Wiki Activity Log]] — Chronological log of Ingest, Query, and Lint operations.
 
 ## Concepts
@@ -31,8 +31,13 @@ Entry point for the LLM-owned project wiki (`docs/wiki/`). Primary sources live 
 
 - [[research/qevrith|QEVRITH Coding Agent Research]] — Datasets, baselines, metrics, and failure modes for a 4-tool Python coding agent.
 
+## Decisions (ADRs)
+
+- [[decisions/0001-workspace-relative-paths|ADR 0001: Workspace-Relative Paths]] — Workspace-relative tool paths with shared jail validation over host-absolute paths.
+- [[decisions/0002-structured-tools-over-bash|ADR 0002: Four Structured Tools Over Bash]] — Four Pydantic-validated tools with `shell=False` pytest over unrestricted bash.
+
 ## Directories
 
 - `docs/wiki/decisions/` — Architecture Decision Records (ADRs).
 - `docs/raw/` — Immutable primary sources (papers, dataset notes, blog clips).
-- `.planning/` — GSD 6-phase `v1.0` milestone roadmap (Phase 5 complete; Phase 6 next).
+- `.planning/` — GSD 6-phase `v1.0` milestone roadmap (Phases 1–6 complete; `v1.0` ready).

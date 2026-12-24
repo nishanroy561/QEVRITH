@@ -56,9 +56,9 @@ flowchart LR
   - *Real adapters*: `LocalWorkspace` (`local_workspace.py`), `PytestRunner` (`pytest_runner.py`), `ConsoleTraceSink` (`console_trace.py`), and `OpenAICompatibleModelClient` (`llm_client.py`, supporting local Ollama and OpenAI-compatible servers with fallback JSON/fenced tool-call parsing).
   - *Seam discipline*: Only these four seams are defined because each varies across real execution vs. deterministic tests; speculative seams (embeddings, vector stores, databases) are deferred until concrete implementations exist.
 - **`src/core/`**: `loop.py` (`run_agent`), `tools.py` (`DEFAULT_TOOL_SPECS`, `DEFAULT_SYSTEM_PROMPT`), and `guardrails.py` (shared pure path jail, nested `.env`/`.git` denylist, workspace-wide test-file protection, atomic `apply_exact_edit` with line hints + `ast.parse`, `validate_test_target`, and `LoopGuard`), strictly pure orchestration consuming only `src/schemas/` and `src/adapters/protocols.py` (zero direct network, disk, or subprocess calls).
-- **`src/evals/`**: Evaluates `RunOutcome` against `EvalTask` (`FAIL_TO_PASS` + `PASS_TO_PASS`) and emits `EvalReport` with full `EvalProvenance`. Includes `fixtures.py` (loading `data/eval_fixtures/`), `grader.py` (restoring immutable `tests/`), `runner.py` (suite runner & CLI), `reporter.py` (Markdown wiki logger), and phase benchmarks `phase1_bench.py` (`EXP-001`), `phase2_bench.py` (`EXP-002`/`EXP-003`), `phase3_bench.py` (`EXP-004`), and `phase5_bench.py` (`EXP-006`).
+- **`src/evals/`**: Evaluates `RunOutcome` against `EvalTask` (`FAIL_TO_PASS` + `PASS_TO_PASS`) and emits `EvalReport` with full `EvalProvenance`. Includes `fixtures.py` (loading `data/eval_fixtures/`), `grader.py` (restoring immutable `tests/`), `runner.py` (suite runner & CLI), `reporter.py` (Markdown wiki logger), `wiki_lint.py` (Obsidian vault & provenance validator), and phase benchmarks `phase1_bench.py` (`EXP-001`), `phase2_bench.py` (`EXP-002`/`EXP-003`), `phase3_bench.py` (`EXP-004`), `phase5_bench.py` (`EXP-006`), and `phase6_bench.py` (`EXP-007`).
 - **`src/api/`**: `app.py` (FastAPI `GET /health` and `POST /runs` with `allowed_workspace_root` confinement) and `cli.py` (`run` and `eval` CLI subcommands), parsing external inputs into `src/schemas/` models.
-- **`scripts/demo.py`, `Dockerfile`, `.dockerignore`**: Zero-key deterministic shopping-cart demo script and multi-stage non-root Docker runtime.
+- **`README.md`, `scripts/demo.py`, `Dockerfile`, `.dockerignore`**: Portfolio documentation with Mermaid architecture & `EXP-001`–`EXP-007` summary, zero-key deterministic shopping-cart demo script, and multi-stage non-root Docker runtime.
 - **`configs/`, `data/`, `tests/`**: Static configs, local data (`data/raw/` gitignored), and `pytest` suite starting with deterministic synthetic fixtures.
 
 ## Domain Glossary
@@ -110,3 +110,5 @@ _Avoid_: Metadata, context, config.
 - [[index|Wiki Index]]
 - [[experiments/log|Experiment Log]]
 - [[research/qevrith|QEVRITH Coding Agent Research]]
+- [[decisions/0001-workspace-relative-paths|ADR 0001: Workspace-Relative Paths]]
+- [[decisions/0002-structured-tools-over-bash|ADR 0002: Four Structured Tools Over Bash]]

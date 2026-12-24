@@ -1,10 +1,11 @@
 # Project State — QEVRITH
 
 ## Current Status
-- **Milestone**: `v1.0`
-- **Active Phase**: Phase 6 — Documentation, portfolio polish, and final shipping (Ready to discuss/plan)
-- **Completed Phases**: Phase 1 (`01-SUMMARY.md`), Phase 2 (`02-SUMMARY.md`), Phase 3 (`03-SUMMARY.md`), Phase 4 (`04-SUMMARY.md`), Phase 5 (`05-SUMMARY.md`)
-- **Next Command**: `/gsd-discuss-phase 6` (or `/gsd-plan-phase 6`)
+- **Milestone**: `v1.0` (Complete)
+- **Active Phase**: Phase 6 — Documentation, portfolio polish, and final shipping (Complete)
+- **Plan Artifacts**: `06-CONTEXT.md`, `06-PLAN.md`, `06-SUMMARY.md`
+- **Completed Phases**: Phase 1 (`01-SUMMARY.md`), Phase 2 (`02-SUMMARY.md`), Phase 3 (`03-SUMMARY.md`), Phase 4 (`04-SUMMARY.md`), Phase 5 (`05-SUMMARY.md`), Phase 6 (`06-SUMMARY.md`)
+- **Next Command**: Milestone `v1.0` complete — ready for final commit/tag
 
 ## Completed Foundation
 - Python 3.11+ / `uv` project scaffold with `ruff`, `pyright` (strict), and `pytest` safety net.

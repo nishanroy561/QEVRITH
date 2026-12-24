@@ -3,7 +3,7 @@ title: Minimal Agent Loops
 type: concept
 status: active
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - agents
   - architecture
@@ -45,10 +45,10 @@ Both *How to Build an Agent* (Amp / Thorsten Ball) and *mini-swe-agent* (Princet
 
 ## Open Tensions
 
-Unresolved design contradictions across ingested sources to settle in `docs/wiki/decisions/`:
+Design contradictions across ingested sources, now settled in `docs/wiki/decisions/`:
 
-- **Relative vs. absolute filepaths**: Amp's `read_file` and `list_files` accept relative paths, whereas [[concepts/tool-use-and-aci|Tool Use and ACI Design]] (Anthropic's SWE-bench poka-yoke finding) recommends always requiring absolute paths to prevent `cwd` drift.
-- **Structured `tool_use` schemas vs. bash-only**: [[concepts/tool-use-and-aci|Tool Use and ACI Design]] and [[architecture/overview|Architecture Overview]] favor typed Pydantic tool schemas (`strict: true`), whereas `mini-swe-agent` avoids native tool calling altogether in favor of bash-only stateless `subprocess.run`.
+- **Relative vs. absolute filepaths**: Amp's `read_file` and `list_files` accept relative paths, whereas [[concepts/tool-use-and-aci|Tool Use and ACI Design]] (Anthropic's SWE-bench poka-yoke finding) recommends always requiring absolute paths to prevent `cwd` drift. **Settled** by [[decisions/0001-workspace-relative-paths|ADR 0001: Workspace-Relative Paths]] (workspace-relative paths + strict jail).
+- **Structured `tool_use` schemas vs. bash-only**: [[concepts/tool-use-and-aci|Tool Use and ACI Design]] and [[architecture/overview|Architecture Overview]] favor typed Pydantic tool schemas (`strict: true`), whereas `mini-swe-agent` avoids native tool calling altogether in favor of bash-only stateless `subprocess.run`. **Settled** by [[decisions/0002-structured-tools-over-bash|ADR 0002: Four Structured Tools Over Bash]].
 
 ## Related
 

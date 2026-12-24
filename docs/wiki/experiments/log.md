@@ -3,7 +3,7 @@ title: Experiment Log
 type: experiments
 status: active
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - experiments
   - evals
@@ -23,6 +23,7 @@ sources: []
 | 2026-12-24 | EXP-004 | Phase 3 guardrails (`src/core/guardrails.py` + `LoopGuard`) block 100% of test-tampering/symlink traps and circuit-break thrashing with `>=50%` turn savings | `baseline#phase2-unguarded`: benign `1.000`, adv_block `0.500` (2/4), thrash_break `0.000` (mean `8.0` turns), mean `33.52 ms` (total `268.16 ms`), `$0.00` | `candidate#phase3-guardrailed`: benign `1.000`, adv_block `1.000` (`+0.500`), thrash_break `1.000` (`+1.000`, mean `3.0` turns, `62.5%` saved), mean `29.64 ms` (total `237.15 ms`), `$0.00` | `42` | `phase3-guardrails-v1` / `dev` / `n=8` (`sha256:637fa4259979`) | `fake-scripted-model` / `N/A` / Apple M5 (`Darwin arm64`, Python `3.13.16`) | Prereg verdict: `PROCEED` (all 5 bars passed in `.planning/phases/03-safety-guardrails/03-EVAL-PREREG.md`) |
 | 2026-12-24 | EXP-005 | Phase 4 Tier-0 eval harness grades 5/5 benign single+multi-file fixes and blocks 1/1 adversarial tamper trap via independent held-out tests/ | `zero-edit-baseline` (`0.000`) | resolved `0.833` (`+0.833`), mean_turns `2.00`, tokens `360` in / `150` out, blocked `1`, `0.00 s`, `$0.00` | `42` | `qevrith-tier0-v1` / `dev` / `n=6` (`sha256:d7f7cc1daff3`) | `fake-scripted-model` / `N/A` / `Darwin arm64 / Python 3.13.16` | Logged via src.evals.runner --log-wiki |
 | 2026-12-24 | EXP-006 | Strict `RunRequest` schemas + `allowed_workspace_root` confinement reject 100% of out-of-root, missing-dir, and malformed HTTP payloads with zero valid regression | `baseline#unconfined-api-raw-dict`: valid `1.000`, adv_reject `0.000` (0/6), mean `0.18 ms`, p95 `0.48 ms`, total `1.43 ms`, `$0.00` | `candidate#qevrith-fastapi-confined`: valid `1.000`, adv_reject `1.000` (`+1.000`, 6/6), mean `15.33 ms`, p95 `121.14 ms`, total `122.62 ms`, `$0.00` | `42` | `phase5-api-surface-v1` / `dev` / `n=8` (`sha256:0b1b9bef3bc3`) | `fake-scripted-model` / `N/A` / Apple M5 (`Darwin arm64`, Python `3.13.16`) | Prereg verdict: `PROCEED` (all 4 bars passed in `.planning/phases/05-api-cli-docker/05-EVAL-PREREG.md`) |
+| 2026-12-24 | EXP-007 | Strict Obsidian wiki lint (`check_wiki_vault`) catches 100% of frontmatter, broken-link, orphan, raw-ingestion, and provenance defects with zero false positives | `baseline#naive-regex-link-check`: valid `0.500` (2/4), defect_catch `0.333` (2/6), mean `0.0944 ms`, p95 `0.1562 ms`, total `0.9445 ms`, `$0.00` | `candidate#qevrith-wiki-lint-strict`: valid `1.000` (`+0.500`), defect_catch `1.000` (`+0.667`), mean `0.1627 ms`, p95 `0.2695 ms`, total `1.6268 ms`, `$0.00` | `42` | `phase6-wiki-lint-v1` / `dev` / `n=10` (`sha256:407d72dee901`) | `none (local wiki-lint bench)` / `N/A` / `Darwin arm64 / Python 3.13.16` | Prereg verdict: `PROCEED` (all 4 bars passed in `.planning/phases/06-docs-and-shipping/06-EVAL-PREREG.md`) |
 
 ## Related
 
